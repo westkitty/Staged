@@ -10,16 +10,19 @@ GitHub's trigger filter accepts branch pushes, then the build job compares the e
 
 ## What gets published
 
-The build validates the checkout and stages only `index.html`, `styles.css`, `app.js`, and `.nojekyll` into `dist-pages/`. Add public files to the staging step when needed. Use site-relative asset references such as `./styles.css` because project Pages sites can be served below a repository path. Keep Git metadata, source tooling, local configuration, and anything private out of the artifact.
+The build runs both validation suites, then stages `index.html`, `styles.css`, `app.js`, `.nojekyll`, `js/`, and `vendor/` into `dist-pages/`. The application is static and has no framework build step: the browser loads the vendored Three.js module through the import map in `index.html`, then imports the theatrical modules from `js/`. Omitting either directory would produce a page that loads its shell but cannot open the stage.
 
-With a framework, add the necessary dependency installation, validation, and build steps. Upload the static export directory with `index.html` at its root. Set the framework's base path for the configured Pages URL, confirm asset references, and adapt the starter tests to the new entry point. Pages serves static output. An application requiring a server needs a separate host for the server component.
+Use site-relative asset references such as `./styles.css` and `./js/brain.js` because project Pages sites can be served below a repository path. Keep Git metadata, source tooling, tests, local configuration, quality scratch data, and anything private out of the artifact. The staging step is the authoritative allowlist; `quality/` reports and local verification tooling are not published.
+
+If the project later gains a build step, run it before staging and upload the static export directory with `index.html` at its root. Pages serves static output. An application requiring a server needs a separate host for the server component.
 
 ## Diagnose a failed or skipped run
 
 - **Jobs skipped** — Confirm the event selected the repository's configured default branch and that the workflow exists there.
 - **Configure Pages fails** — Confirm Pages is available and enabled and its source is **GitHub Actions**. Confirm repository policy permits the official Pages actions.
 - **Deploy cannot get authorization** — Check the deploy job's `pages: write` and `id-token: write` permissions. Check environment branch rules and any pending approval. The repository-wide token default can stay read-only.
-- **Deployment succeeds but the site or assets return 404** — Inspect the deployment URL, the artifact's root `index.html`, filename case, and asset paths at the repository subpath. Verify the action uploaded the intended output directory.
+- **Deployment succeeds but the site or assets return 404** — Inspect the deployment URL, the artifact's root `index.html`, filename case, and asset paths at the repository subpath. Verify the action uploaded the intended output directory. In particular, confirm that `js/` and `vendor/three.module.js` are present; the current staging step copies both recursively.
+- **The page opens but the stage does not** — Check the browser console for module-loading errors and confirm the import map points to `./vendor/three.module.js`. A shell without `js/` or `vendor/` is not a valid artifact for this project.
 
 ## Verify the live site
 
