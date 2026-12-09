@@ -112,10 +112,10 @@ This verifies the local staged artifact, not a live GitHub Pages deployment.
 
 ## 7. GitHub Actions status
 
-Commit `536e6ef4c24a73b50499da309b8d4be1eb2e22c2` was pushed to `arena/db0add8b-staged`. Machine-readable run metadata is in `quality/ci-report.json`.
+Commit `71fb2bc9d316ce01f3f77544d5b8aad341031352` was pushed to `arena/db0add8b-staged`. Machine-readable run metadata is in `quality/ci-report.json`.
 
-- **Validate template:** [run 48412791839](https://github.com/westkitty/Staged/actions/runs/48412791839) completed with `success`; both repository validation and `npm test` steps succeeded.
-- **Deploy GitHub Pages:** [run 48412791837](https://github.com/westkitty/Staged/actions/runs/48412791837) completed as `skipped`. This is expected on a non-default branch because the workflow's default-branch gate prevents publishing feature branches. No live deployment is claimed.
+- **Validate template:** [run 48425880800](https://github.com/westkitty/Staged/actions/runs/48425880800) completed with `success`; both repository validation and all 26 system tests succeeded.
+- **Deploy GitHub Pages:** [run 48425880788](https://github.com/westkitty/Staged/actions/runs/48425880788) completed as `skipped`. This is expected on a non-default branch because the workflow's default-branch gate prevents publishing feature branches. The locally rebuilt and served Pages artifact passed independently; no live deployment is claimed.
 
 ## 8. Additional interaction smoke tests
 
