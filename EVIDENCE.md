@@ -12,7 +12,7 @@ Command:
 npm test
 ```
 
-Result: **21 tests passed, 0 failed** (Node 22, built-in `node:test`).
+Result at the systems-pass checkpoint: **21 tests passed, 0 failed** (Node 22, built-in `node:test`). The current visual-pass suite has **26 tests**; see section 10.
 
 Coverage includes Director validation, cast entrances/exits, all five physical world graphs, mechanical signature transformation, revolve, wagon, curtains, rising platforms, weather, lighting rigs, physical preset colour, planted lighthouse tower and rotating beacon, camera movement, performer articulation, custom timelines, rehearsal isolation, cue editing, mid-show recording, exact replay, validated session persistence, adaptive renderer budgets, frame monitoring, and procedural audio reactivity.
 
@@ -136,3 +136,51 @@ No unresolved page errors remained.
 - WebGL recovery is verified with the browser's context-loss/restoration events, not every physical driver failure.
 - Free-roam translation remains keyboard-led; touch look works, and the rest of the director surface remains touch-operable.
 - See [QUALITY_UPLIFT.md](QUALITY_UPLIFT.md) for scorecards, adversarial haircuts, and the stop rationale.
+
+## 10. Visual finishing validation
+
+The second evidence pass isolates presentation from the protected machinery. Commit `3fb7484` is served independently as the baseline. In both baseline and current builds, each world is settled with 240 fixed 1/30-second updates at 1280×720 and captured with the high budget. `quality/visual-report.json` records the resulting states and numerical image measurements.
+
+### Settled world comparison
+
+| World | Baseline meshes | Current meshes | Baseline contrast | Current contrast | Baseline saturation | Current saturation |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mountains | 298 | 300 | 0.2933 | 0.3248 | 0.1590 | 0.0826 |
+| Palace | 206 | 270 | 0.2520 | 0.2434 | 0.1478 | 0.1746 |
+| Coast | 38 | 70 | 0.1088 | 0.1288 | 0.0824 | 0.0746 |
+| Forest | 207 | 234 | 0.0975 | 0.1124 | 0.0810 | 0.0953 |
+| Celestial | 38 | 84 | 0.1630 | 0.1591 | 0.1019 | 0.1176 |
+
+All five current captures are non-blank, reach their exact wagon slots, and report the cinematic composite. The mountain treatment is intentionally brighter and lower-chroma; palace, forest, and celestial gain chroma, while the coast remains restrained. These are measurements of the rendered result, not an aesthetic certification.
+
+### Tier parity and cost
+
+At the same settled celestial state:
+
+- Performance: LDR, no multisampling, no bloom, no grain, `graded-performance-composite`.
+- Balanced: HDR, no multisampling, bloom 0.296, static grain 0.0035, `cinematic-composite`.
+- High: HDR, 4× multisampling, bloom 0.38, static grain 0.006, `cinematic-composite`.
+- Mean luma is 0.1559 / 0.1600 / 0.1605 and saturation is 0.1118 / 0.1169 / 0.1176. The small residual differences come from particle budgets, multisampling, and bloom—not a different world grade.
+- Scene diagnostics remain attached to the scene pass: 279 calls and 44,622 triangles in all three tiers. The debug badge no longer reports only the final two-triangle composite.
+
+`quality/render-cost.json` records alternating 31-render software passes at 640×360. Median-of-medians is 3.3 ms for performance, 5.8 ms for balanced, and 5.8 ms for high; high-tier tail latency is substantially worse under SwiftShader. These are relative software-render measurements, not a hardware FPS claim. `quality/adaptive-report.json` confirms the production monitor still steps high → medium → low under a forced sustained 50 ms workload.
+
+### Interaction and accessibility checks
+
+- The initial chapter appears after starting director mode, and a subsequent world change updates its Roman numeral, title, body accent, and inscription.
+- At 390×844 with touch emulation, the chapter card is 362×97 px at x=14; document scroll width remains exactly 390 px and the topbar stays inside the viewport.
+- Reduced motion removes chapter transitions and grain and scales visual lightning to 22% without changing Director weather state.
+- The lighthouse red bands and watch windows now sit on the tapered tower surface; the tower itself remains planted while only the beacon rotor turns.
+- Browser runs report no page errors in the visual, tier, card, self-test, or adaptive passes.
+
+## 11. Current verification commands
+
+```sh
+npm test
+# 26/26 system tests
+
+python3 -m unittest discover -s tests -v
+# 9 tests, 1 optional YAML-parser skip
+```
+
+The live self-test remains **21/21**. The production Pages artifact is rebuilt from `index.html`, `styles.css`, `app.js`, `.nojekyll`, `js/`, and `vendor/`, then served independently for a smoke test.

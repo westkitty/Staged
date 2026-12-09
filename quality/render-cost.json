@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-09T22:54:48.038Z",
+  "method": "31 synchronous renders per tier, three alternating passes, 640x360 Chromium/SwiftShader; relative software cost only.",
+  "tiers": {
+    "low": {
+      "passes": [
+        {
+          "median": 4.7,
+          "p95": 15.3
+        },
+        {
+          "median": 3.3,
+          "p95": 83.3
+        },
+        {
+          "median": 3.3,
+          "p95": 14.2
+        }
+      ],
+      "medianOfMedians": 3.3
+    },
+    "medium": {
+      "passes": [
+        {
+          "median": 5.8,
+          "p95": 13
+        },
+        {
+          "median": 6.1,
+          "p95": 70.8
+        },
+        {
+          "median": 3.1,
+          "p95": 237.1
+        }
+      ],
+      "medianOfMedians": 5.8
+    },
+    "high": {
+      "passes": [
+        {
+          "median": 6.7,
+          "p95": 164
+        },
+        {
+          "median": 5.8,
+          "p95": 1033.7
+        },
+        {
+          "median": 4.1,
+          "p95": 1446.7
+        }
+      ],
+      "medianOfMedians": 5.8
+    }
+  },
+  "errors": []
+}

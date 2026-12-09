@@ -409,3 +409,48 @@ body.theater-mode.theater-idle #theaterExitBtn { opacity: 0.22; }
 @media (prefers-reduced-motion: reduce) {
   #theaterExitBtn { transition: none; }
 }
+
+/* --- Visual uplift: world chapters and the instrument's colour signature --- */
+body[data-world="mountains"] { --world-accent: #e0c48f; }
+body[data-world="palace"] { --world-accent: #e0a45c; }
+body[data-world="coast"] { --world-accent: #8fb7c8; }
+body[data-world="forest"] { --world-accent: #8fd0a5; }
+body[data-world="celestial"] { --world-accent: #b89af0; }
+
+#worldBadge { border-color: color-mix(in srgb, var(--world-accent, var(--gold)) 58%, transparent); color: #f1e5c8; }
+.world-card {
+  position: fixed; z-index: 9; left: 28px; bottom: calc(var(--dock-h) + 30px);
+  display: flex; align-items: center; gap: 16px;
+  max-width: min(440px, calc(100vw - 56px));
+  padding: 14px 20px 15px 16px;
+  color: var(--ivory);
+  background: linear-gradient(100deg, rgba(15,10,18,0.86), rgba(15,10,18,0.46) 72%, transparent);
+  border-left: 1px solid var(--world-accent, var(--gold));
+  opacity: 0; transform: translateY(10px);
+  transition: opacity 700ms ease, transform 900ms cubic-bezier(.2,.75,.2,1);
+  pointer-events: none;
+}
+.world-card.visible { opacity: 1; transform: translateY(0); }
+.world-card-number {
+  min-width: 42px; color: var(--world-accent, var(--gold));
+  font: 400 42px/1 Georgia, serif; text-align: center; opacity: 0.9;
+}
+.world-card-kicker {
+  margin: 0 0 4px; color: var(--world-accent, var(--gold));
+  font-size: 9px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase;
+}
+.world-card h2 { margin: 0; font: 400 25px/1.1 Georgia, serif; letter-spacing: 0.02em; }
+.world-card-inscription { margin: 6px 0 0; color: #c8bba4; font: italic 12px/1.45 Georgia, serif; }
+body.theater-mode .world-card { z-index: 11; }
+@media (max-width: 820px) {
+  .world-card {
+    left: 14px; bottom: calc(var(--dock-h) + 18px);
+    max-width: calc(100vw - 28px); padding: 11px 14px 12px 10px; gap: 10px;
+  }
+  .world-card-number { min-width: 30px; font-size: 31px; }
+  .world-card h2 { font-size: 20px; }
+  .world-card-inscription { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world-card { transition: none; transform: none; }
+}

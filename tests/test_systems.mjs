@@ -12,6 +12,7 @@ import { Director, WORLD_LABELS, CAMERA_SHOTS } from '../js/brain.js';
 import { Timeline, Recorder, Playback } from '../js/timeline.js';
 import { DEMO, DEMO_TITLE, DEMO_DURATION } from '../js/demo.js';
 import { StageScene } from '../js/scene.js';
+import { WORLD_CHAPTERS, WORLD_LOOKS, postSettingsFor, copyLook, blendLook } from '../js/artdirection.js';
 
 function makeContainer() {
   return {
@@ -643,4 +644,107 @@ test('Soundscape is driven by real Director events and weather state', async () 
   assert.equal(sound.nodes.master.gain.value, 0);
   sound.dispose();
   assert.equal(sound.ctx, null);
+});
+
+
+// --- visual uplift ----------------------------------------------------------
+test('Art direction is complete, bounded, and eased between worlds', () => {
+  for (const world of Object.keys(WORLD_CHAPTERS)) {
+    const chapter = WORLD_CHAPTERS[world];
+    const look = WORLD_LOOKS[world];
+    assert.ok(chapter.number && chapter.title && chapter.inscription.length > 20);
+    assert.ok(look.exposure >= 0.9 && look.exposure <= 1.1);
+    assert.ok(look.saturation >= 0.85 && look.saturation <= 1.2);
+    assert.ok(look.contrast >= 1 && look.contrast <= 1.1);
+    assert.ok(look.bloom >= 0 && look.bloom <= 0.5);
+    assert.ok(look.vignette >= 0 && look.vignette <= 0.4);
+    for (const key of ['shadowTint', 'highlightTint']) {
+      assert.equal(look[key].length, 3);
+      for (const channel of look[key]) assert.ok(channel > 0.8 && channel < 1.2);
+    }
+  }
+  const current = copyLook('mountains');
+  const target = copyLook('celestial');
+  blendLook(current, target, 0.5);
+  assert.ok(Math.abs(current.exposure - (WORLD_LOOKS.mountains.exposure + WORLD_LOOKS.celestial.exposure) / 2) < 1e-9);
+  assert.ok(current.bloom > WORLD_LOOKS.mountains.bloom);
+  assert.ok(current.bloom < WORLD_LOOKS.celestial.bloom);
+  assert.notEqual(current.shadowTint[2], WORLD_LOOKS.mountains.shadowTint[2]);
+
+  assert.equal(postSettingsFor('high').enabled, true);
+  assert.equal(postSettingsFor('high').samples, 4);
+  assert.equal(postSettingsFor('medium').enabled, true);
+  assert.equal(postSettingsFor('low').enabled, true);
+  assert.equal(postSettingsFor('low').hdr, false);
+  assert.equal(postSettingsFor('low').bloomScaleFactor, 0);
+  assert.equal(postSettingsFor('low').reason, 'graded-performance-composite');
+  assert.equal(postSettingsFor('high', { supported: false }).reason, 'webgl2-float-unavailable');
+  assert.equal(postSettingsFor('high', { reducedMotion: true }).grain, 0);
+});
+
+test('The cinematic renderer has a deliberate direct-performance fallback', () => {
+  const { stage } = makeInstrument();
+  const description = stage.post.describe();
+  assert.equal(description.supported, false);
+  assert.equal(description.enabled, false);
+  assert.equal(description.reason, 'webgl2-float-unavailable');
+  stage.setQuality({ tier: 'high', pixelRatio: 2, shadows: true, particles: 1 });
+  assert.equal(stage.post.enabled, false, 'unsupported GPU keeps the direct path');
+  assert.doesNotThrow(() => stage.render());
+});
+
+test('Sky, atmospheric grade, and world chapters follow the living world', () => {
+  const instrument = makeInstrument();
+  const { director, stage } = instrument;
+  director.do('setWorld', { world: 'coast' });
+  for (let i = 0; i < 150; i++) step(instrument, 1 / 30);
+  assert.ok(Math.abs(stage.skyUniforms.uHaze.value - WORLD_LOOKS.coast.haze) < 0.01);
+  assert.equal(stage.skyUniforms.uOpacity.value, 1);
+  assert.ok(Math.abs(stage.look.exposure - WORLD_LOOKS.coast.exposure) < 0.01);
+  assert.ok(stage.scene.fog.density > 0.001);
+  for (const world of ['mountains', 'palace', 'forest', 'celestial']) {
+    director.do('setWorld', { world });
+    for (let i = 0; i < 150; i++) step(instrument, 1 / 30);
+    assert.ok(Math.abs(stage.look.exposure - WORLD_LOOKS[world].exposure) < 0.01, world);
+    assert.ok(Math.abs(stage.look.bloom - WORLD_LOOKS[world].bloom) < 0.01, world);
+  }
+});
+
+test('World detail, contact shadows, and secondary motion are integrated', () => {
+  const { director, stage } = makeInstrument();
+  assert.ok(stage.coastFoam.length >= 10, 'foam rings meet the sea stacks');
+  assert.ok(stage.forestVines.length >= 20, 'hanging vines layer the canopy');
+  assert.ok(stage.forestLightWells.length >= 3, 'restrained light wells reach the floor');
+  assert.ok(stage.celestialShards.children.length >= 30, 'the celestial volume has depth');
+  assert.ok(stage.palaceBanners.length >= 8 && stage.palaceFlames.length >= 12, 'the hall is ceremonially dressed');
+  const ridgeNames = [];
+  stage.mountainRig.traverse((o) => { if (o.name) ridgeNames.push(o.name); });
+  assert.ok(ridgeNames.includes('Far atmospheric ridge'));
+  assert.ok(ridgeNames.includes('Near atmospheric ridge'));
+
+  director.do('performerSpawn', { name: 'Aurelia' });
+  director.do('performerAction', { id: director.cast.list[0].id, action: 'dance' });
+  stage.update(0.1);
+  const rig = [...stage.performerRigs.values()][0];
+  assert.ok(rig.contactShadow && rig.cloak, 'performer has contact and silhouette layers');
+  assert.ok(rig.contactShadow.material.transparent);
+  assert.ok(rig.cloak.material.side === 2, 'cloak is visibly two-sided');
+  const cloakBefore = rig.cloak.rotation.x;
+  for (let i = 0; i < 30; i++) { director.tick(1 / 30); stage.update(1 / 30); }
+  assert.notEqual(rig.cloak.rotation.x, cloakBefore, 'dance drives secondary cloth motion');
+  assert.ok(rig.contactShadow.material.opacity > 0);
+});
+
+test('Reduced motion also softens visual lightning without changing weather state', () => {
+  const { director, stage } = makeInstrument();
+  director.do('weather', { lightning: 1 });
+  stage.lightningFlash = 1;
+  stage.setReducedMotion(false);
+  stage.update(0);
+  assert.ok(Math.abs(stage.lightningOutput - 1) < 0.001);
+  stage.setReducedMotion(true);
+  stage.update(0);
+  assert.ok(stage.lightningOutput <= 0.221);
+  assert.equal(director.state.weather.lightning, 1, 'accessibility does not rewrite the performance');
+  assert.equal(stage.post.describe().grain, 0);
 });

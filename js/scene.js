@@ -15,12 +15,13 @@ import {
   paintingForeTexture,
   palaceWallTexture,
   carpetTexture,
-  skyTexture,
   softCircleTexture,
   discTexture,
 } from './textures.js';
 import { CameraDirector } from './camera.js';
 import { PerformerRig } from './performers.js';
+import { StagePostProcessing } from './post.js';
+import { blendLook, copyLook, lookFor } from './artdirection.js';
 
 const CANVAS_OK =
   typeof document !== 'undefined' &&
@@ -44,6 +45,54 @@ function smoothstep(a, b, v) {
   const x = clamp01((v - a) / (b - a));
   return x * x * (3 - 2 * x);
 }
+
+function ridgeGeometry(width, segments, heights) {
+  const positions = [];
+  const bottom = -34;
+  for (let i = 0; i < segments; i++) {
+    const x0 = -width / 2 + (i / segments) * width;
+    const x1 = -width / 2 + ((i + 1) / segments) * width;
+    const y0 = heights[i];
+    const y1 = heights[i + 1];
+    positions.push(x0, bottom, 0, x1, bottom, 0, x0, y0, 0);
+    positions.push(x1, bottom, 0, x1, y1, 0, x0, y0, 0);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+const SKY_VERTEX = /* glsl */`
+varying vec3 vDirection;
+void main() {
+  vDirection = position;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
+
+const SKY_FRAGMENT = /* glsl */`
+uniform vec3 uTop;
+uniform vec3 uBottom;
+uniform vec3 uHorizon;
+uniform vec3 uSun;
+uniform vec3 uSunDirection;
+uniform float uOpacity;
+uniform float uHaze;
+varying vec3 vDirection;
+void main() {
+  vec3 direction = normalize(vDirection);
+  float height = clamp(direction.y * 0.5 + 0.5, 0.0, 1.0);
+  float horizonBand = pow(1.0 - abs(direction.y), 6.0);
+  vec3 color = mix(uBottom, uTop, smoothstep(0.04, 0.86, height));
+  color = mix(color, uHorizon, horizonBand * uHaze * 0.38);
+  float sunAmount = max(dot(direction, normalize(uSunDirection)), 0.0);
+  color += uSun * (pow(sunAmount, 720.0) * 2.4 + pow(sunAmount, 24.0) * 0.16);
+  gl_FragColor = vec4(color, uOpacity);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}
+`;
 
 function material(color, options = {}) {
   return new THREE.MeshStandardMaterial({
@@ -109,6 +158,10 @@ export class StageScene {
     });
     this.quality = { tier: 'high', pixelRatio: 2, shadows: true, particles: 1, label: 'High' };
     this.contextLost = false;
+    this.reducedMotion = false;
+    this.look = copyLook(director.state.world);
+    this.post = new StagePostProcessing(this.renderer);
+    this.post.setLook(this.look);
     this.renderer.setPixelRatio(Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2));
     this.renderer.setSize(container.clientWidth || 960, container.clientHeight || 540);
     this.renderer.shadowMap.enabled = true;
@@ -514,6 +567,60 @@ export class StageScene {
       const x = -26 + random() * 52;
       mesh(new THREE.BoxGeometry(0.8, 3 + random() * 5, 0.8), gold, group, x, 1.5, -105.8);
     }
+
+    // Processional banners alternate down the side walls. Their gentle sway
+    // is the only movement; the architecture itself remains ceremonial.
+    this.palaceBanners = [];
+    const bannerMat = new THREE.MeshStandardMaterial({
+      color: '#7a1730',
+      roughness: 0.9,
+      metalness: 0.04,
+      side: THREE.DoubleSide,
+    });
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 4; i++) {
+        const z = -22 - i * 24;
+        const bannerGeo = new THREE.PlaneGeometry(4.2, 10, 4, 6);
+        const bp = bannerGeo.attributes.position;
+        for (let v = 0; v < bp.count; v++) {
+          const y = bp.getY(v);
+          bp.setZ(v, Math.sin(y * 0.7 + i) * 0.18);
+        }
+        bannerGeo.computeVertexNormals();
+        const banner = mesh(bannerGeo, bannerMat, group, side * 27.7, 13, z);
+        banner.rotation.y = side * -Math.PI / 2;
+        banner.userData.baseRotation = banner.rotation.y;
+        banner.userData.phase = i * 1.7 + side;
+        this.palaceBanners.push(banner);
+        mesh(new THREE.CylinderGeometry(0.09, 0.09, 5, 8), gold, group, side * 27.65, 18.2, z, { cast: true });
+      }
+    }
+
+    // Candle stands mark the carpet's edge and provide small warm anchors in
+    // the long perspective. The flames are emissive geometry, not lights.
+    this.palaceFlames = [];
+    const candleMat = material('#ead9b8', { roughness: 0.82 });
+    for (const side of [-1, 1]) {
+      for (const z of [-24, -52, -80]) {
+        const stand = new THREE.Group();
+        stand.position.set(side * 17.5, 0, z);
+        mesh(new THREE.CylinderGeometry(0.65, 0.9, 0.32, 12), gold, stand, 0, 0.16, 0);
+        mesh(new THREE.CylinderGeometry(0.1, 0.14, 3.8, 8), gold, stand, 0, 2.1, 0);
+        for (const [cx, cy, cz] of [[0, 4.5, 0], [-0.65, 4.05, 0], [0.65, 4.05, 0]]) {
+          mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.9, 8), candleMat, stand, cx, cy, cz);
+          const flame = mesh(
+            new THREE.SphereGeometry(0.13, 8, 6),
+            new THREE.MeshBasicMaterial({ color: '#ffd98a', toneMapped: false }),
+            stand,
+            cx, cy + 0.62, cz,
+          );
+          flame.scale.y = 1.7;
+          flame.userData.phase = random() * Math.PI * 2;
+          this.palaceFlames.push(flame);
+        }
+        group.add(stand);
+      }
+    }
   }
 
   buildMountains(group) {
@@ -574,6 +681,27 @@ export class StageScene {
       this.heroPeaks.push(peak);
     }
 
+    // Two quiet ridgelines behind the hero peaks. They are painted silhouettes,
+    // not more geometry to collide with: their job is to make the valley feel
+    // as if it continues beyond the last visible mountain.
+    const ridgeRandom = rng(1201);
+    const farHeights = Array.from({ length: 17 }, (_, i) => 16 + ridgeRandom() * 26 + Math.sin(i * 0.8) * 6);
+    const nearHeights = Array.from({ length: 15 }, (_, i) => 10 + ridgeRandom() * 20 + Math.cos(i * 0.7) * 5);
+    const farRidge = mesh(
+      ridgeGeometry(330, 16, farHeights),
+      new THREE.MeshBasicMaterial({ color: '#8194a4', transparent: true, opacity: 0.34, depthWrite: false }),
+      this.mountainRig,
+      0, 0, -192,
+    );
+    farRidge.name = 'Far atmospheric ridge';
+    const nearRidge = mesh(
+      ridgeGeometry(290, 14, nearHeights),
+      new THREE.MeshBasicMaterial({ color: '#566c72', transparent: true, opacity: 0.44, depthWrite: false }),
+      this.mountainRig,
+      0, -2, -166,
+    );
+    nearRidge.name = 'Near atmospheric ridge';
+
     // pine forest on the lower slopes
     const random = rng(202);
     const trunkGeo = new THREE.CylinderGeometry(0.25, 0.4, 3, 6);
@@ -601,13 +729,19 @@ export class StageScene {
     // drifting cloud banks live in the mountain world
     this.mountainClouds = new THREE.Group();
     this.mountainRig.add(this.mountainClouds);
-    this.mountainClouds.position.set(0, -40, 0);
+    this.mountainClouds.position.set(0, 38, 0);
   }
 
   buildCoast(group) {
     const random = rng(303);
     // cliff island base
     mesh(new THREE.CylinderGeometry(58, 44, 14, 28), material('#4a4238', { flatShading: true, roughness: 1 }), group, 0, -8, -62, { receive: true, cast: true });
+    // Thin strata make the island read as geology rather than a single cone.
+    const strataMat = material('#625747', { flatShading: true, roughness: 1 });
+    for (const [y, radius] of [[-3.2, 56], [-6.1, 52.5], [-9.2, 48.7], [-12.1, 45.4]]) {
+      const stratum = mesh(new THREE.TorusGeometry(radius, 0.18, 5, 48), strataMat, group, 0, y, -62);
+      stratum.rotation.x = Math.PI / 2;
+    }
     // sea
     const geo = new THREE.PlaneGeometry(230, 210, 44, 38);
     geo.rotateX(-Math.PI / 2);
@@ -618,13 +752,26 @@ export class StageScene {
 
     // jagged rocks and sea stacks
     const rockMat = material('#3b3833', { flatShading: true, roughness: 1 });
+    this.coastFoam = [];
     for (let i = 0; i < 26; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const x = side * (24 + random() * 46);
       const z = -12 - random() * 130;
       const h = 4 + random() * 15;
-      const rock = mesh(new THREE.ConeGeometry(3 + random() * 5, h, 5 + (i % 3)), rockMat, group, x, h / 2 - 2, z, { cast: true });
+      const radius = 3 + random() * 5;
+      const rock = mesh(new THREE.ConeGeometry(radius, h, 5 + (i % 3)), rockMat, group, x, h / 2 - 2, z, { cast: true });
       rock.rotation.y = random() * Math.PI;
+      if (i % 2 === 0) {
+        const foam = mesh(
+          new THREE.RingGeometry(radius * 0.95, radius * 1.48, 28),
+          new THREE.MeshBasicMaterial({ color: '#d6e6e8', transparent: true, opacity: 0.18, depthWrite: false }),
+          group,
+          x, -2.1, z,
+        );
+        foam.rotation.x = -Math.PI / 2;
+        foam.userData.phase = random() * Math.PI * 2;
+        this.coastFoam.push(foam);
+      }
     }
     // natural arches
     for (const [x, z, s] of [[-34, -44, 1.2], [40, -92, 1.6]]) {
@@ -635,10 +782,30 @@ export class StageScene {
     this.lighthouse = new THREE.Group();
     this.lighthouse.position.set(28, 0, -64);
     mesh(new THREE.CylinderGeometry(2.6, 4.4, 26, 12), material('#d8d2c4', { roughness: 0.8 }), this.lighthouse, 0, 13, 0, { cast: true });
+    const towerRadiusAt = (y) => 4.4 - (1.8 * y) / 26;
     for (let i = 0; i < 4; i++) {
-      mesh(new THREE.CylinderGeometry(2.8 - i * 0.12, 2.9 - i * 0.12, 2.4, 12), material('#8a2020'), this.lighthouse, 0, 3 + i * 6, 0);
+      const y = 3 + i * 6;
+      // The white tower tapers around these bands. Match that taper so the
+      // red masonry sits proud of the wall instead of disappearing inside it.
+      const top = towerRadiusAt(y + 1.2) + 0.04;
+      const bottom = towerRadiusAt(y - 1.2) + 0.04;
+      mesh(new THREE.CylinderGeometry(top, bottom, 2.4, 12), material('#8a2020'), this.lighthouse, 0, y, 0);
     }
     mesh(new THREE.CylinderGeometry(2.4, 2.4, 2.6, 12), material('#2a2420', { metalness: 0.5 }), this.lighthouse, 0, 27.2, 0);
+    // Lantern gallery, a dark seaward door, and three warm watch windows give
+    // the tower a human scale against the weather.
+    const iron = material('#24282a', { metalness: 0.72, roughness: 0.38 });
+    const gallery = mesh(new THREE.TorusGeometry(2.9, 0.14, 6, 32), iron, this.lighthouse, 0, 25.85, 0);
+    gallery.rotation.x = Math.PI / 2;
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.25, 5), iron, this.lighthouse, Math.cos(a) * 2.85, 26.5, Math.sin(a) * 2.85);
+    }
+    mesh(new THREE.BoxGeometry(1.25, 3.1, 0.28), material('#211a16', { roughness: 0.9 }), this.lighthouse, 0, 1.55, towerRadiusAt(1.55) + 0.03);
+    const watchGlow = new THREE.MeshStandardMaterial({ color: '#ffd58a', emissive: '#ffbd62', emissiveIntensity: 1.5, roughness: 0.5 });
+    for (const y of [8.5, 14.2, 19.8]) {
+      mesh(new THREE.BoxGeometry(0.62, 1.05, 0.14), watchGlow, this.lighthouse, 0, y, towerRadiusAt(y) + 0.04);
+    }
     this.lighthouseRotor = new THREE.Group();
     this.lighthouseRotor.position.set(0, 27.2, 0);
     this.lighthouseBeam = new THREE.Mesh(
@@ -680,6 +847,40 @@ export class StageScene {
       this.forestTrees.push(tree);
       group.add(tree);
     }
+    // Hanging vines and a few restrained light wells give the canopy a
+    // layered, inhabited depth. The vines barely move; the forest should
+    // breathe, not wave like a field.
+    this.forestVines = [];
+    const vineMat = material('#294431', { roughness: 1 });
+    for (let i = 0; i < 24; i++) {
+      const x = (random() - 0.5) * 116;
+      const z = -12 - random() * 132;
+      const length = 2.5 + random() * 5.5;
+      const y = 10 + random() * 9;
+      const vine = mesh(new THREE.CylinderGeometry(0.025, 0.06, length, 5), vineMat, group, x, y - length / 2, z);
+      vine.userData.phase = random() * Math.PI * 2;
+      vine.userData.baseY = vine.position.y;
+      this.forestVines.push(vine);
+    }
+    this.forestLightWells = [];
+    for (const [x, z, h] of [[-24, -58, 32], [4, -96, 38], [28, -132, 34]]) {
+      const well = mesh(
+        new THREE.ConeGeometry(9, h, 20, 1, true),
+        new THREE.MeshBasicMaterial({
+          color: '#c8ffdd',
+          transparent: true,
+          opacity: 0.018,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        }),
+        group,
+        x, h / 2 + 2, z,
+      );
+      well.userData.baseOpacity = 0.018;
+      this.forestLightWells.push(well);
+    }
+
     // glowing mushrooms and standing stones
     this.mushrooms = [];
     const glowMat = new THREE.MeshStandardMaterial({ color: '#8affc8', emissive: '#3aff9a', emissiveIntensity: 1.6, roughness: 0.5 });
@@ -717,6 +918,48 @@ export class StageScene {
       ring.rotation.x = Math.PI / 2;
       this.celestialRings.push(ring);
     }
+    // Broken outer arcs imply an instrument much larger than the visible
+    // stage. Their gaps are deliberate: the mechanism is not a diagram.
+    this.celestialArcs = [];
+    for (const [radius, arc, tilt, y] of [[66, 2.7, 0.34, 10], [78, 1.9, -0.28, 18], [92, 2.2, 0.2, 26]]) {
+      const arcMesh = mesh(
+        new THREE.TorusGeometry(radius, 0.18, 6, 96, arc),
+        new THREE.MeshBasicMaterial({ color: '#9c83e0', transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending }),
+        this.celestialRig,
+        0, y, -70,
+      );
+      arcMesh.rotation.x = Math.PI / 2 + tilt;
+      arcMesh.rotation.z = radius * 0.03;
+      this.celestialArcs.push(arcMesh);
+    }
+
+    // A sparse field of cooled fragments turns the empty volume into depth.
+    this.celestialShards = new THREE.Group();
+    this.celestialShards.position.set(0, 0, -70);
+    const shardMat = new THREE.MeshStandardMaterial({
+      color: '#75679c',
+      emissive: '#3a2868',
+      emissiveIntensity: 0.8,
+      metalness: 0.55,
+      roughness: 0.48,
+      flatShading: true,
+    });
+    for (let i = 0; i < 42; i++) {
+      const angle = random() * Math.PI * 2;
+      const radius = 24 + random() * 70;
+      const shard = mesh(
+        new THREE.IcosahedronGeometry(0.25 + random() * 0.85, 0),
+        shardMat,
+        this.celestialShards,
+        Math.sin(angle) * radius,
+        2 + random() * 52,
+        Math.cos(angle) * radius,
+      );
+      shard.rotation.set(random() * Math.PI, random() * Math.PI, random() * Math.PI);
+      shard.userData.spin = (random() - 0.5) * 0.4;
+    }
+    this.celestialRig.add(this.celestialShards);
+
     // floating architectural platforms on rising pistons
     this.celestialPlatforms = [];
     const platMat = material('#2a2448', { metalness: 0.65, roughness: 0.3 });
@@ -743,6 +986,12 @@ export class StageScene {
     this.celestialPlanet.position.set(0, 42, -112);
     const planet = mesh(new THREE.SphereGeometry(18, 40, 28), new THREE.MeshStandardMaterial({ color: '#6a4ac8', emissive: '#2a1a58', emissiveIntensity: 0.9, roughness: 0.55 }), this.celestialPlanet);
     planet.scale.y = 0.96;
+    const atmosphere = mesh(
+      new THREE.SphereGeometry(19.2, 40, 28),
+      new THREE.MeshBasicMaterial({ color: '#9a7aff', transparent: true, opacity: 0.075, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending }),
+      this.celestialPlanet,
+    );
+    atmosphere.scale.y = 0.98;
     const planetRing = mesh(new THREE.TorusGeometry(27, 1.4, 8, 96), ringMat, this.celestialPlanet);
     planetRing.rotation.x = Math.PI / 2.6;
     this.celestialRig.add(this.celestialPlanet);
@@ -788,10 +1037,26 @@ export class StageScene {
   buildSky() {
     this.weatherRig = new THREE.Group();
     this.scene.add(this.weatherRig);
-    const skyMap = this.tex('sky', () => skyTexture('#5f9fdf', '#d8ecf7'));
+    this.skyUniforms = {
+      uTop: { value: new THREE.Color('#5f9fdf') },
+      uBottom: { value: new THREE.Color('#d8ecf7') },
+      uHorizon: { value: new THREE.Color(lookFor('mountains').horizon) },
+      uSun: { value: new THREE.Color(lookFor('mountains').sun) },
+      uSunDirection: { value: new THREE.Vector3(...lookFor('mountains').sunDirection) },
+      uOpacity: { value: 0 },
+      uHaze: { value: lookFor('mountains').haze },
+    };
     this.skyDome = new THREE.Mesh(
       new THREE.SphereGeometry(240, 32, 18),
-      new THREE.MeshBasicMaterial({ map: skyMap, color: '#b8d0e0', side: THREE.BackSide, fog: false, transparent: true, opacity: 0 }),
+      new THREE.ShaderMaterial({
+        uniforms: this.skyUniforms,
+        vertexShader: SKY_VERTEX,
+        fragmentShader: SKY_FRAGMENT,
+        side: THREE.BackSide,
+        fog: false,
+        transparent: true,
+        depthWrite: false,
+      }),
     );
     this.skyDome.position.set(0, 30, -70);
     this.weatherRig.add(this.skyDome);
@@ -817,6 +1082,66 @@ export class StageScene {
       sprite.userData.baseOpacity = 0.25 + this.random() * 0.4;
       this.weatherRig.add(sprite);
       this.clouds.push(sprite);
+    }
+
+    // High, slow cloud banks belong to the alpine world. They sit above the
+    // rising mountain rig so the reveal gains a second atmospheric layer.
+    if (this.mountainClouds) {
+      for (let i = 0; i < 14; i++) {
+        const mat = new THREE.SpriteMaterial({
+          map: soft,
+          color: '#eef2f4',
+          transparent: true,
+          opacity: 0.16 + this.random() * 0.12,
+          depthWrite: false,
+        });
+        const cloud = new THREE.Sprite(mat);
+        cloud.position.set((this.random() - 0.5) * 190, this.random() * 14, -50 - this.random() * 130);
+        cloud.scale.set(28 + this.random() * 32, 8 + this.random() * 8, 1);
+        cloud.userData.baseOpacity = mat.opacity;
+        cloud.userData.phase = this.random() * Math.PI * 2;
+        this.mountainClouds.add(cloud);
+      }
+    }
+
+    // The storm ceiling is made of broad, dark, slow sheets rather than the
+    // small fair-weather sprites. It only appears when cloud cover is called.
+    if (this.stormClouds) {
+      for (let i = 0; i < 20; i++) {
+        const mat = new THREE.SpriteMaterial({
+          map: soft,
+          color: '#46515e',
+          transparent: true,
+          opacity: 0.5,
+          depthWrite: false,
+        });
+        const cloud = new THREE.Sprite(mat);
+        cloud.position.set((this.random() - 0.5) * 170, 28 + this.random() * 28, -8 - this.random() * 170);
+        cloud.scale.set(32 + this.random() * 34, 10 + this.random() * 12, 1);
+        cloud.userData.baseOpacity = 0.3 + this.random() * 0.28;
+        cloud.userData.speed = 0.5 + this.random() * 0.9;
+        this.stormClouds.add(cloud);
+      }
+    }
+
+    // Low mist catches the forest's green light without adding another
+    // particle system. Every bank is bounded and softly fades at its edges.
+    this.forestMists = [];
+    for (let i = 0; i < 10; i++) {
+      const mat = new THREE.SpriteMaterial({
+        map: soft,
+        color: '#a8c8b8',
+        transparent: true,
+        opacity: 0.055,
+        depthWrite: false,
+      });
+      const mist = new THREE.Sprite(mat);
+      mist.position.set((this.random() - 0.5) * 96, 0.8 + this.random() * 2.4, -14 - this.random() * 126);
+      mist.scale.set(24 + this.random() * 24, 3.2 + this.random() * 2.8, 1);
+      mist.userData.baseX = mist.position.x;
+      mist.userData.phase = this.random() * Math.PI * 2;
+      this.worldGroups.forest.add(mist);
+      this.forestMists.push(mist);
     }
 
     // rain
@@ -904,6 +1229,12 @@ export class StageScene {
     this.time += dt;
     const state = this.director.state;
     const k = 1 - Math.exp(-dt * 2.6); // gentle mechanical damping
+
+    // One photographic instrument, five restrained world treatments. The
+    // transition is eased so changing worlds never snaps the grade.
+    blendLook(this.look, lookFor(state.world), 1 - Math.exp(-dt * 1.5));
+    this.renderer.toneMappingExposure = this.look.exposure;
+    if (this.post) this.post.setLook(this.look);
 
     // world wagon
     const slot = Math.max(0, WORLD_SLOTS.indexOf(state.world));
@@ -1029,10 +1360,27 @@ export class StageScene {
     }
     if (this.lighthouseRotor) this.lighthouseRotor.rotation.y = this.time * 0.32;
     if (this.lighthouseBeam) this.lighthouseBeam.material.opacity = 0.08 + state.weather.lightning * 0.1;
+    if (this.coastFoam) {
+      for (const [i, foam] of this.coastFoam.entries()) {
+        const pulse = 0.5 + 0.5 * Math.sin(this.time * 0.75 + foam.userData.phase);
+        const scale = 1 + pulse * 0.08;
+        foam.scale.set(scale, scale, scale);
+        foam.material.opacity = 0.1 + pulse * 0.11;
+      }
+    }
 
     // forest dream motion
     for (const [i, tree] of this.forestTrees.entries()) {
       tree.rotation.z = Math.sin(this.time * 0.35 + i) * 0.012;
+    }
+    if (this.forestVines) {
+      for (const [i, vine] of this.forestVines.entries()) {
+        vine.rotation.z = Math.sin(this.time * 0.45 + vine.userData.phase) * 0.035;
+        vine.position.y = vine.userData.baseY + Math.sin(this.time * 0.3 + i) * 0.08;
+      }
+      for (const [i, well] of this.forestLightWells.entries()) {
+        well.material.opacity = well.userData.baseOpacity * (0.8 + Math.sin(this.time * 0.22 + i) * 0.2);
+      }
     }
     for (const [i, m] of this.mushrooms.entries()) {
       m.scale.setScalar(1 + Math.sin(this.time * 1.3 + i * 2) * 0.08);
@@ -1054,6 +1402,23 @@ export class StageScene {
         ribbon.material.opacity = state.weather.aurora * (0.1 + (i % 3) * 0.03);
       }
       this.celestialStars.material.opacity = 0.5 + state.weather.stars * 0.5;
+      if (this.celestialArcs) {
+        for (const [i, arc] of this.celestialArcs.entries()) arc.rotation.z += dt * (0.004 + i * 0.002);
+      }
+      if (this.celestialShards) {
+        this.celestialShards.rotation.y += dt * 0.008;
+        for (const shard of this.celestialShards.children) shard.rotation.y += dt * shard.userData.spin;
+      }
+    }
+    if (this.palaceBanners) {
+      for (const banner of this.palaceBanners) {
+        banner.rotation.y = banner.userData.baseRotation + Math.sin(this.time * 0.55 + banner.userData.phase) * 0.025;
+      }
+      for (const flame of this.palaceFlames) {
+        const flicker = 0.9 + Math.sin(this.time * 7.3 + flame.userData.phase) * 0.12 + Math.sin(this.time * 13.1 + flame.userData.phase) * 0.06;
+        flame.scale.y = 1.7 * flicker;
+        flame.scale.x = 1 / Math.sqrt(flicker);
+      }
     }
     if (this.alpineLake) this.alpineLake.material.opacity = 0.68 + Math.sin(this.time * 0.6) * 0.08;
   }
@@ -1062,18 +1427,37 @@ export class StageScene {
     const w = state.weather;
     // clouds travel through the revealed environment
     const cloudBudget = Math.floor(this.clouds.length * (this.quality.particles ?? 1));
+    if (!this.cloudTint) this.cloudTint = new THREE.Color('#f4f1e8');
+    this.cloudTint.lerp(new THREE.Color(lookFor(state.world).cloud), 1 - Math.exp(-dt * 1.5));
     this.clouds.forEach((cloud, index) => {
       cloud.position.x += cloud.userData.speed * dt;
       if (cloud.position.x > 95) cloud.position.x = -95;
+      cloud.material.color.copy(this.cloudTint);
       cloud.material.opacity = cloud.userData.baseOpacity * w.clouds;
       cloud.visible = w.clouds > 0.01 && index < cloudBudget;
     });
-    this.mountainClouds.visible = this.clouds.length > 0;
-    this.stormClouds.visible = w.clouds > 0.3;
+    if (this.mountainClouds) {
+      this.mountainClouds.visible = state.world === 'mountains' && w.clouds > 0.02;
+      for (const [i, cloud] of this.mountainClouds.children.entries()) {
+        cloud.position.x += dt * (0.25 + (i % 3) * 0.08);
+        if (cloud.position.x > 105) cloud.position.x = -105;
+        cloud.material.opacity = cloud.userData.baseOpacity * w.clouds;
+      }
+    }
+    this.stormClouds.visible = state.world === 'coast' && w.clouds > 0.25;
     if (this.stormClouds.visible) {
-      this.stormClouds.children.forEach((c, i) => {
-        c.position.x += dt * (1 + i * 0.1);
-      });
+      for (const cloud of this.stormClouds.children) {
+        cloud.position.x += dt * cloud.userData.speed;
+        if (cloud.position.x > 100) cloud.position.x = -100;
+        cloud.material.opacity = cloud.userData.baseOpacity * Math.min(1, w.clouds * 1.25);
+      }
+    }
+    if (this.forestMists) {
+      for (const [i, mist] of this.forestMists.entries()) {
+        mist.visible = state.world === 'forest' && w.fog > 0.01;
+        mist.position.x = mist.userData.baseX + Math.sin(this.time * 0.08 + mist.userData.phase) * 7;
+        mist.material.opacity = (0.025 + w.fog * 0.09) * (0.75 + Math.sin(this.time * 0.17 + i) * 0.25);
+      }
     }
 
     // rain falls
@@ -1126,7 +1510,8 @@ export class StageScene {
       this.nextLightning = 2.5 + this.random() * 7 * (1.1 - w.lightning);
     }
     this.lightningFlash = Math.max(0, this.lightningFlash - dt * 2.6);
-    this.lightningLight.intensity = this.lightningFlash * 2600;
+    this.lightningOutput = this.lightningFlash * (this.reducedMotion ? 0.22 : 1);
+    this.lightningLight.intensity = this.lightningOutput * 2600;
 
     this.stars.material.opacity = w.stars * 0.9;
     this.stars.visible = w.stars > 0.01;
@@ -1136,7 +1521,7 @@ export class StageScene {
     const targetFog = new THREE.Color(LIGHTING_PRESETS[state.lighting.preset]?.fog || '#16120e');
     this.scene.fog.color.lerp(targetFog, 1 - Math.exp(-dt * 1.8));
     this.scene.background.copy(this.scene.fog.color);
-    const targetDensity = 0.0012 + w.fog * 0.026 + this.lightningFlash * 0.002;
+    const targetDensity = 0.0012 + w.fog * 0.026 + (this.lightningOutput || 0) * 0.002;
     this.scene.fog.density += (targetDensity - this.scene.fog.density) * (1 - Math.exp(-dt * 2));
   }
 
@@ -1165,13 +1550,22 @@ export class StageScene {
     const [top, bottom] = WORLD_SKY[state.world] || WORLD_SKY.mountains;
     this.skyColors.top.lerp(new THREE.Color(top), k);
     this.skyColors.bottom.lerp(new THREE.Color(bottom), k);
-    this.skyDome.material.color.copy(this.skyColors.bottom).lerp(this.skyColors.top, 0.35);
+    if (this.skyUniforms) {
+      const look = lookFor(state.world);
+      this.skyUniforms.uTop.value.copy(this.skyColors.top);
+      this.skyUniforms.uBottom.value.copy(this.skyColors.bottom);
+      this.skyUniforms.uHorizon.value.lerp(new THREE.Color(look.horizon), k);
+      this.skyUniforms.uSun.value.lerp(new THREE.Color(look.sun), k);
+      this.skyUniforms.uSunDirection.value.lerp(new THREE.Vector3(...look.sunDirection), k).normalize();
+      this.skyUniforms.uHaze.value += (look.haze - this.skyUniforms.uHaze.value) * k;
+    }
     const skyAmount = state.world === 'palace'
       ? 0
       : state.world === 'mountains'
         ? smoothstep(0, 0.45, state.unfold)
         : 1;
-    this.skyDome.material.opacity = skyAmount;
+    if (this.skyUniforms) this.skyUniforms.uOpacity.value = skyAmount;
+    else this.skyDome.material.opacity = skyAmount;
     this.skyDome.visible = skyAmount > 0.002;
   }
 
@@ -1216,6 +1610,7 @@ export class StageScene {
     );
     this.renderer.setPixelRatio(ratio);
     this.renderer.shadowMap.enabled = this.quality.shadows !== false;
+    if (this.post) this.post.setQuality(this.quality.tier);
     const scale = this.quality.particles ?? 1;
     for (const [points, total] of [[this.rain, 1800], [this.fireflies, 180], [this.stars, 1100], [this.motes, 140]]) {
       if (points?.geometry?.setDrawRange) points.geometry.setDrawRange(0, Math.max(1, Math.floor(total * scale)));
@@ -1224,21 +1619,34 @@ export class StageScene {
     return this.quality;
   }
 
+  setReducedMotion(reduced) {
+    this.reducedMotion = !!reduced;
+    if (this.post) this.post.setReducedMotion(this.reducedMotion);
+  }
+
   onResize() {
     const width = this.container.clientWidth || 960;
     const height = this.container.clientHeight || 540;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
+    if (this.post) this.post.setSize(width, height);
   }
 
   render() {
     if (this.contextLost) return;
-    this.renderer.render(this.scene, this.camera);
+    if (this.post) {
+      this.post.render(this.scene, this.camera);
+      this.renderInfo = this.post.sceneInfo;
+    } else {
+      this.renderer.render(this.scene, this.camera);
+      this.renderInfo = this.renderer.info.render;
+    }
   }
 
   dispose() {
     if (this.unsubscribe) this.unsubscribe();
+    if (this.post) this.post.dispose();
     this.renderer.dispose();
     if (this.renderer.domElement.parentNode) this.renderer.domElement.parentNode.removeChild(this.renderer.domElement);
   }

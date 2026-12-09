@@ -1,20 +1,20 @@
 {
-  "date": "2026-12-09T21:38:45.727Z",
+  "date": "2026-12-09T22:51:51.905Z",
   "method": "Forced 50 ms render workload in Chromium; production FrameMonitor and quality loop; navigator hints set to an 8-core/8 GB desktop.",
   "initial": "high",
   "transitions": [
     {
-      "t": 8987,
+      "t": 12307,
       "tier": "high",
       "cur": "high",
       "deg": false,
       "n": 26,
-      "total": 1183,
-      "slow": 4,
-      "avg": 46
+      "total": 1367,
+      "slow": 5,
+      "avg": 53
     },
     {
-      "t": 10987,
+      "t": 17807,
       "tier": "medium",
       "cur": "medium",
       "deg": false,
@@ -24,7 +24,7 @@
       "avg": 0
     },
     {
-      "t": 23056,
+      "t": 31099,
       "tier": "low",
       "cur": "low",
       "deg": false,
@@ -35,13 +35,13 @@
     }
   ],
   "final": {
-    "t": 30737,
+    "t": 32307,
     "tier": "low",
     "cur": "low",
     "deg": false,
-    "n": 5,
-    "total": 1250,
-    "slow": 5,
-    "avg": 250
+    "n": 0,
+    "total": 0,
+    "slow": 0,
+    "avg": 0
   }
 }

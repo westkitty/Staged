@@ -11,6 +11,7 @@ import { Timeline, Recorder, Playback } from './js/timeline.js';
 import { DEMO, DEMO_TITLE } from './js/demo.js';
 import { Soundscape } from './js/audio.js';
 import { FrameMonitor, nextLowerQuality, resolveQuality } from './js/quality.js';
+import { WORLD_CHAPTERS } from './js/artdirection.js';
 import {
   clearSession,
   hasSession,
@@ -78,6 +79,9 @@ let autoSaveEnabled = false;
 let sessionDirty = false;
 let sessionSavedAt = 0;
 let sessionSaveWarned = false;
+let sessionStarted = false;
+let lastPresentedWorld = '';
+let worldCardTimer = 0;
 const keys = Object.create(null);
 
 function toast(message, action = null) {
@@ -130,6 +134,21 @@ function formatTime(seconds, tenths = false) {
   return tenths ? `${base}.${Math.floor((s % 1) * 10)}` : base;
 }
 
+function showWorldCard(world) {
+  const chapter = WORLD_CHAPTERS[world];
+  const card = $('#worldCard');
+  if (!chapter || !card) return;
+  $('#worldCardNumber').textContent = chapter.number;
+  $('#worldCardTitle').textContent = chapter.title;
+  $('#worldCardInscription').textContent = chapter.inscription;
+  clearTimeout(worldCardTimer);
+  card.classList.remove('visible');
+  // Restart the restrained entrance when the wagon changes worlds.
+  void card.offsetWidth;
+  card.classList.add('visible');
+  worldCardTimer = setTimeout(() => card.classList.remove('visible'), 4800);
+}
+
 function hideStart() {
   $('#startScreen').classList.add('hidden');
   setTimeout(() => {
@@ -141,6 +160,11 @@ function hideStart() {
 function startSession() {
   autoSaveEnabled = true;
   sessionDirty = true;
+  sessionStarted = true;
+  lastPresentedWorld = '';
+  // Present the opening chapter even though the pre-start UI has already
+  // synchronised the world badge to its default.
+  lastWorldForSlider = '';
 }
 
 function ensureSound() {
@@ -566,6 +590,7 @@ const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 let reducedMotion = typeof prefs.reducedMotion === 'boolean' ? prefs.reducedMotion : motionQuery.matches;
 function applyMotionPreference() {
   stage.cameraDirector.setReducedMotion(reducedMotion);
+  stage.setReducedMotion(reducedMotion);
   $('#motionToggle').checked = reducedMotion;
 }
 $('#motionToggle').addEventListener('change', (event) => {
@@ -940,7 +965,14 @@ function syncUI() {
   else if (s.selectedPerformer && director.cast.list.some((p) => p.id === s.selectedPerformer)) target.value = String(s.selectedPerformer);
   else target.value = 'all';
 
-  if (s.world !== lastWorldForSlider) lastWorldForSlider = s.world;
+  if (s.world !== lastWorldForSlider) {
+    lastWorldForSlider = s.world;
+    document.body.dataset.world = s.world;
+    if (sessionStarted && lastPresentedWorld !== s.world) {
+      lastPresentedWorld = s.world;
+      showWorldCard(s.world);
+    }
+  }
 
   const signature = `${timeline.cues.length}:${timeline.duration}:${timeline.cues.map((c) => c.at + c.action + JSON.stringify(c.params)).join('|')}`;
   if (signature !== markerSignature) {
@@ -1141,8 +1173,8 @@ function frame(now) {
     if (debugTimer > 0.5) {
       debugTimer = 0;
       if (debugEnabled) {
-        const info = stage.renderer.info;
-        $('#debugBadge').textContent = `${frameMonitor.fps} FPS · ${info?.render?.calls || 0} calls · ${Math.round((info?.render?.triangles || 0) / 1000)}k tris`;
+        const info = stage.renderInfo || stage.renderer.info.render;
+        $('#debugBadge').textContent = `${frameMonitor.fps} FPS · ${info?.calls || 0} calls · ${Math.round((info?.triangles || 0) / 1000)}k tris`;
       }
       if (sessionDirty && performance.now() - sessionSavedAt > 1500) saveCurrentSession();
     }

@@ -31,6 +31,41 @@ export class PerformerRig {
     const boot = new THREE.MeshStandardMaterial({ color: '#241a18', roughness: 0.9 });
     this.costume = costume;
 
+    // A soft contact shadow anchors the articulated body to the stage even
+    // when adaptive quality disables the shadow map.
+    let shadowMaterial;
+    if (typeof document !== 'undefined' && makeTexture) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 96;
+      canvas.height = 96;
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createRadialGradient(48, 48, 4, 48, 48, 46);
+      gradient.addColorStop(0, 'rgba(0,0,0,0.72)');
+      gradient.addColorStop(0.45, 'rgba(0,0,0,0.38)');
+      gradient.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 96, 96);
+      const texture = makeTexture(canvas);
+      shadowMaterial = new THREE.MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+        toneMapped: false,
+      });
+    } else {
+      shadowMaterial = new THREE.MeshBasicMaterial({
+        color: '#000000',
+        transparent: true,
+        opacity: 0.16,
+        depthWrite: false,
+      });
+    }
+    this.contactShadow = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.5), shadowMaterial);
+    this.contactShadow.rotation.x = -Math.PI / 2;
+    this.contactShadow.position.y = 0.025;
+    this.group.add(this.contactShadow);
+
     this.hips = new THREE.Group();
     this.hips.position.y = 1.7;
     this.group.add(this.hips);
@@ -88,6 +123,20 @@ export class PerformerRig {
     const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.1, 16, 1, true), costume);
     skirt.position.y = 0.25;
     this.hips.add(skirt);
+
+    // A short half-cloak catches light at the silhouette and gives walking,
+    // dancing and bowing a readable secondary motion.
+    const cloakMat = new THREE.MeshStandardMaterial({
+      color: data.costume,
+      roughness: 0.88,
+      metalness: 0.03,
+      side: THREE.DoubleSide,
+    });
+    this.cloak = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.65, 4, 5), cloakMat);
+    this.cloak.position.set(0, 0.72, -0.43);
+    this.cloak.rotation.x = -0.12;
+    this.cloak.castShadow = true;
+    this.hips.add(this.cloak);
 
     // selection ring
     this.ring = new THREE.Mesh(
@@ -195,6 +244,8 @@ export class PerformerRig {
     this.hips.rotation.set(0, 0, 0);
     this.hips.position.y = 1.55;
     this.head.rotation.set(0, 0, 0);
+    this.cloak.rotation.x = -0.12;
+    this.cloak.rotation.z = 0;
 
     if (walking) {
       this.legL.rotation.x = s * 0.7;
@@ -202,6 +253,8 @@ export class PerformerRig {
       this.armL.rotation.x = -s * 0.55;
       this.armR.rotation.x = s * 0.55;
       this.hips.position.y += Math.abs(c) * 0.08;
+      this.cloak.rotation.x = -0.12 + Math.abs(s) * 0.18;
+      this.cloak.rotation.z = s * 0.055;
     } else if (p.action === 'dance') {
       this.armL.rotation.z = -1.1 - s * 0.65;
       this.armR.rotation.z = 1.1 + c * 0.65;
@@ -212,6 +265,8 @@ export class PerformerRig {
       this.hips.position.y += Math.abs(s) * 0.28;
       this.hips.rotation.y = s * 0.22;
       this.head.rotation.y = -s * 0.25;
+      this.cloak.rotation.x = 0.08 + Math.abs(c) * 0.28;
+      this.cloak.rotation.z = -s * 0.09;
     } else if (p.action === 'bow') {
       const u = clamp01((time * 0.5) % 1.4);
       const bow = Math.sin(u * Math.PI);
@@ -244,7 +299,13 @@ export class PerformerRig {
       this.armR.rotation.x = -Math.sin(time * 1.1 + this.id) * 0.06;
       this.head.rotation.y = Math.sin(time * 0.55 + this.id) * 0.22;
       this.head.rotation.x = Math.sin(time * 0.4 + this.id) * 0.05;
+      this.cloak.rotation.x = -0.12 + Math.sin(time * 1.15 + this.id) * 0.035;
     }
+
+    const lift = Math.max(0, this.hips.position.y - 1.55);
+    const shadowScale = Math.max(0.76, 1 - lift * 0.18);
+    this.contactShadow.scale.set(shadowScale, shadowScale, shadowScale);
+    this.contactShadow.material.opacity = Math.max(0.28, 0.55 - lift * 0.16);
   }
 
   dispose() {

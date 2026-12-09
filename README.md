@@ -28,11 +28,11 @@ All five worlds are physical scenery on one long rolling stage wagon behind the 
 
 | World | Theatrical machinery and atmosphere |
 | --- | --- |
-| **The Opulent Palace** | Coffered hall, gilded columns, chandeliers, carpet, windows, and two architectural towers that rise on stage lifts |
-| **The Mountain Landscape** | Procedural alpine valley, hero peaks, snow caps, pines, a lake, drifting clouds, and the unfolding painted backdrop |
-| **The Storm Coastline** | Animated sea, cliff island, sea stacks, stone arches, lighthouse, rain, fog, and lightning |
-| **The Dream Forest** | Giant trees, standing stones, breathing mushrooms, low mist, fireflies, and a moonlit clearing |
-| **The Celestial Stage** | An enormous abstract void with concentric rings, rising platforms, obelisks, orbiting moons, a ringed planet, aurora, and stars |
+| **The Opulent Palace** | Coffered hall, gilded columns, chandeliers, carpet, windows, processional banners, candle stands, and two architectural towers that rise on stage lifts |
+| **The Mountain Landscape** | Procedural alpine valley, hero peaks, atmospheric ridgelines, snow caps, pines, a lake, high cloud banks, and the unfolding painted backdrop |
+| **The Storm Coastline** | Animated sea, stratified cliff island, sea stacks with foam, stone arches, a banded lighthouse with watch windows, rain, fog, and lightning |
+| **The Dream Forest** | Giant trees, hanging vines, standing stones, breathing mushrooms, low mist, light wells, fireflies, and a moonlit clearing |
+| **The Celestial Stage** | An enormous abstract void with concentric rings, broken outer arcs, drifting fragments, rising platforms, obelisks, orbiting moons, an atmospheric ringed planet, aurora, and stars |
 
 The revolve, curtain travelers, traps, rising platforms, and world-scale control are independent. Any world can be combined with any lighting state, weather, company, camera move, or scale.
 
@@ -55,7 +55,9 @@ Keyboard shortcuts: **1–5** call worlds, **Space** starts/pauses the cue timel
 
 Sound is synthesized in the browser after the first interaction: wind, rain, a world-specific drone, curtain movement, entrance chimes, world gongs, and thunder. It uses no downloaded samples and follows the same Director actions as the scenery, so live and recorded performances remain audible. Mute is always one key away.
 
-Graphics quality can be **Auto**, High, Balanced, or Performance. Auto starts conservatively from device hints and steps down when sustained frame pacing is poor. The Performance budget lowers pixel density, disables shadows, and reduces rain, stars, fireflies, and other particle draw ranges. Theatre mode hides the instrument chrome; press **F** or **Escape**, or use the touch-visible exit button, to return.
+All five worlds share one restrained photographic treatment: a linear HDR scene target, soft bloom, filmic tone mapping, per-world exposure and split-tone, vignette, and static grain. Performance keeps the same colour grade while dropping HDR, multisampling, bloom, and grain; unsupported GPUs fall back to the direct renderer. Graphics quality can be **Auto**, High, Balanced, or Performance. Auto starts conservatively from device hints and steps down when sustained frame pacing is poor. Every tier lowers real renderer costs: pixel density, shadows, and rain/star/firefly draw ranges. Theatre mode hides the instrument chrome; press **F** or **Escape**, or use the touch-visible exit button, to return.
+
+Each world also carries a brief chapter card and small pieces of environmental storytelling—processional banners, a working lighthouse gallery, sea foam, canopy vines, and celestial fragments. Performer contact shadows and secondary cloak motion keep the company grounded as the machinery moves.
 
 The instrument autosaves a validated local session after a performance starts. Reloading offers **Resume last performance**. Corrupt or incompatible saves are discarded without blocking the stage. A lost WebGL context pauses the picture and sound and presents a recovery banner instead of leaving a dead canvas; the performance clock continues and the view returns if the context is restored.
 
@@ -83,7 +85,7 @@ The instrument has two verification routes.
 npm test
 ```
 
-This runs the real Director, timeline, recording, playback, full scene graph, mechanical transitions, performer rigs, weather, lighting, camera, persistence, quality, and procedural audio code under Node with a GPU/canvas stub. It executes the **entire 92-second demonstration**, records all 53 cues, serializes and reloads the performance, replays it, and compares the complete final Director and cast state. The suite currently has **21 tests**, including regression coverage for lighting colour, beacon mechanics, session validation, interactive rehearsal, adaptive budgets, and audio reactivity.
+This runs the real Director, timeline, recording, playback, full scene graph, mechanical transitions, performer rigs, weather, lighting, camera, persistence, quality, and procedural audio code under Node with a GPU/canvas stub. It executes the **entire 92-second demonstration**, records all 53 cues, serializes and reloads the performance, replays it, and compares the complete final Director and cast state. The suite currently has **26 tests**, including regression coverage for lighting colour, beacon mechanics, session validation, interactive rehearsal, adaptive budgets, audio reactivity, world-specific art direction, cinematic fallback, atmospheric detail, contact/secondary motion, and reduced-motion lightning.
 
 ### Live in-browser verification
 
@@ -101,6 +103,8 @@ The live verification panel runs the complete performance against the real WebGL
 - `js/timeline.js` — cue timeline, recorder, save format, and replay engine.
 - `js/demo.js` — *The Unfolding* choreography.
 - `js/scene.js` — procedural theater, stage machinery, five worlds, weather, and programmable lighting.
+- `js/artdirection.js` — per-world photographic treatments and chapter text.
+- `js/post.js` — linear HDR/LDR targets, soft bloom, filmic composite, and tier-aware fallbacks.
 - `js/camera.js` — cinematic shot direction and free-roam traversal.
 - `js/performers.js` — articulated performer rigs and action animation.
 - `js/textures.js` — hand-painted procedural canvas textures (wood, velvet, palace, skies, and the three-layer landscape painting).

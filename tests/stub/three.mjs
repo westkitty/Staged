@@ -18,6 +18,7 @@ export class Vector3 {
   multiplyScalar(s) { this.x *= s; this.y *= s; this.z *= s; return this; }
   lerp(v, a) { this.x += (v.x - this.x) * a; this.y += (v.y - this.y) * a; this.z += (v.z - this.z) * a; return this; }
   setScalar(s) { this.x = s; this.y = s; this.z = s; return this; }
+  normalize() { const length = Math.hypot(this.x, this.y, this.z) || 1; return this.multiplyScalar(1 / length); }
   toArray() { return [this.x, this.y, this.z]; }
 }
 
@@ -43,6 +44,7 @@ export class Color {
     return this;
   }
   copy(c) { this.r = c.r; this.g = c.g; this.b = c.b; return this; }
+  setRGB(r, g, b) { this.r = r; this.g = g; this.b = b; return this; }
   clone() { return new Color().copy(this); }
   lerp(c, a) { this.r += (c.r - this.r) * a; this.g += (c.g - this.g) * a; this.b += (c.b - this.b) * a; return this; }
 }
@@ -177,6 +179,14 @@ export class Material {
 }
 export class MeshStandardMaterial extends Material {}
 export class MeshBasicMaterial extends Material {}
+export class ShaderMaterial extends Material {
+  constructor(params = {}) {
+    super(params);
+    this.uniforms = params.uniforms || {};
+    this.vertexShader = params.vertexShader || '';
+    this.fragmentShader = params.fragmentShader || '';
+  }
+}
 export class PointsMaterial extends Material {
   constructor(params = {}) { super(params); this.size = params.size ?? 1; }
 }
