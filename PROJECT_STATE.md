@@ -18,7 +18,7 @@ The Director (`js/brain.js`) is a deterministic state machine. The scene, perfor
 - Open `index.html?selftest=1` for live verification.
 - Run `npm test` for the 21 headless system tests.
 - Run `python3 -m unittest discover -s tests -v` for repository/deployment validation.
-- See [QUALITY_UPLIFT.md](QUALITY_UPLIFT.md) and `quality/` for scorecards and runtime evidence.
+- See [QUALITY_UPLIFT.md](QUALITY_UPLIFT.md) and `quality/` for scorecards, runtime evidence, and the successful validation-workflow record.
 
 ## Current quality-uplift state
 

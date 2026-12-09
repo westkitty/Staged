@@ -129,6 +129,6 @@ The **91/100 adversarial result** is the defensible planning score. Further incr
 - Audio is verified through a real running AudioContext and automated graph checks; device latency and subjective mix quality still need human listening.
 - Simulated `webglcontextlost`/`restored` events and a forced WebGL boot failure verify the implemented paths, not every browser/driver recovery policy.
 - Free-roam translation remains keyboard-led on desktop; touch drag-look and the rest of the director surface work at phone width.
-- CI and deployment status must be read from GitHub after push; no unrun workflow or unvisited deployment is claimed as successful.
+- The pushed commit passed the GitHub validation workflow (`quality/ci-report.json`). The Pages workflow correctly skipped this non-default branch, so no live deployment is claimed.
 
 Stopping here is defensible: the remaining opportunities are evidence-gathering on physical hardware or materially riskier art/rebuild work, while the requested production behaviors are integrated and protected capabilities remain green.

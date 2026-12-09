@@ -108,9 +108,16 @@ The Pages staging commands were reproduced into ignored `dist-pages/` and served
 - No page errors.
 - No HTTP response was 400 or greater.
 
-This verifies the local staged artifact, not a live GitHub Pages deployment. GitHub Actions/deployment status is tracked separately after push.
+This verifies the local staged artifact, not a live GitHub Pages deployment.
 
-## 7. Additional interaction smoke tests
+## 7. GitHub Actions status
+
+Commit `536e6ef4c24a73b50499da309b8d4be1eb2e22c2` was pushed to `arena/db0add8b-staged`. Machine-readable run metadata is in `quality/ci-report.json`.
+
+- **Validate template:** [run 48412791839](https://github.com/westkitty/Staged/actions/runs/48412791839) completed with `success`; both repository validation and `npm test` steps succeeded.
+- **Deploy GitHub Pages:** [run 48412791837](https://github.com/westkitty/Staged/actions/runs/48412791837) completed as `skipped`. This is expected on a non-default branch because the workflow's default-branch gate prevents publishing feature branches. No live deployment is claimed.
+
+## 8. Additional interaction smoke tests
 
 Real pointer/keyboard smoke tests exercised:
 
@@ -122,7 +129,7 @@ Real pointer/keyboard smoke tests exercised:
 
 No unresolved page errors remained.
 
-## 8. Honest limits
+## 9. Honest limits
 
 - Visual evidence is Chromium/SwiftShader state and pixel inspection, not a native-GPU or human aesthetic certification.
 - The audio graph and context are real; subjective mix quality and device latency were not human-evaluated.

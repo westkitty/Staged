@@ -1,0 +1,67 @@
+{
+  "validate": {
+    "conclusion": "success",
+    "databaseId": 48412791839,
+    "headSha": "536e6ef4c24a73b50499da309b8d4be1eb2e22c2",
+    "jobs": [
+      {
+        "completedAt": "2026-12-09T21:46:06Z",
+        "conclusion": "success",
+        "databaseId": 148692627141,
+        "name": "validate",
+        "startedAt": "2026-12-09T21:45:56Z",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run repository validation tests",
+            "number": 3,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run theatrical system tests",
+            "number": 4,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 8,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/westkitty/Staged/actions/runs/48412791839/job/148692627141"
+      }
+    ],
+    "name": "Validate template",
+    "status": "completed",
+    "url": "https://github.com/westkitty/Staged/actions/runs/48412791839"
+  },
+  "pages": {
+    "conclusion": "skipped",
+    "databaseId": 48412791837,
+    "headSha": "536e6ef4c24a73b50499da309b8d4be1eb2e22c2",
+    "name": "Deploy GitHub Pages",
+    "status": "completed",
+    "url": "https://github.com/westkitty/Staged/actions/runs/48412791837"
+  }
+}
