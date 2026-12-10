@@ -1,0 +1,288 @@
+{
+  "date": "2026-12-09T22:53:11.910Z",
+  "method": "Chromium 158 / SwiftShader; each world settled with 240 fixed 1/30 updates at 1280x720; high tier forced to isolate art direction from adaptive quality.",
+  "baselineSource": "HEAD 3fb7484 served independently from /tmp/stbaseline",
+  "worlds": {
+    "mountains": {
+      "baseline": {
+        "wagonX": 0,
+        "meshes": 298,
+        "post": null,
+        "sky": null,
+        "image": {
+          "meanLuma": 0.3797,
+          "contrast": 0.2933,
+          "saturation": 0.159,
+          "nonBlank": 1
+        }
+      },
+      "current": {
+        "wagonX": 0,
+        "meshes": 300,
+        "post": {
+          "supported": true,
+          "enabled": true,
+          "tier": "high",
+          "hdr": true,
+          "samples": 4,
+          "bloom": 0.2,
+          "vignette": 0.23,
+          "grain": 0.006,
+          "target": "1280x720",
+          "reason": "cinematic-composite"
+        },
+        "sky": {
+          "opacity": 1,
+          "haze": 0.18
+        },
+        "image": {
+          "meanLuma": 0.4108,
+          "contrast": 0.3248,
+          "saturation": 0.0826,
+          "nonBlank": 1
+        }
+      }
+    },
+    "palace": {
+      "baseline": {
+        "wagonX": -71.999,
+        "meshes": 206,
+        "post": null,
+        "sky": null,
+        "image": {
+          "meanLuma": 0.2666,
+          "contrast": 0.252,
+          "saturation": 0.1478,
+          "nonBlank": 1
+        }
+      },
+      "current": {
+        "wagonX": -71.999,
+        "meshes": 270,
+        "post": {
+          "supported": true,
+          "enabled": true,
+          "tier": "high",
+          "hdr": true,
+          "samples": 4,
+          "bloom": 0.25,
+          "vignette": 0.29,
+          "grain": 0.006,
+          "target": "1280x720",
+          "reason": "cinematic-composite"
+        },
+        "sky": {
+          "opacity": 0,
+          "haze": 0.12
+        },
+        "image": {
+          "meanLuma": 0.2521,
+          "contrast": 0.2434,
+          "saturation": 0.1746,
+          "nonBlank": 1
+        }
+      }
+    },
+    "coast": {
+      "baseline": {
+        "wagonX": -143.999,
+        "meshes": 38,
+        "post": null,
+        "sky": null,
+        "image": {
+          "meanLuma": 0.147,
+          "contrast": 0.1088,
+          "saturation": 0.0824,
+          "nonBlank": 1
+        }
+      },
+      "current": {
+        "wagonX": -143.999,
+        "meshes": 70,
+        "post": {
+          "supported": true,
+          "enabled": true,
+          "tier": "high",
+          "hdr": true,
+          "samples": 4,
+          "bloom": 0.15,
+          "vignette": 0.27,
+          "grain": 0.006,
+          "target": "1280x720",
+          "reason": "cinematic-composite"
+        },
+        "sky": {
+          "opacity": 1,
+          "haze": 0.3
+        },
+        "image": {
+          "meanLuma": 0.1561,
+          "contrast": 0.1288,
+          "saturation": 0.0746,
+          "nonBlank": 0.9993
+        }
+      }
+    },
+    "forest": {
+      "baseline": {
+        "wagonX": -215.999,
+        "meshes": 207,
+        "post": null,
+        "sky": null,
+        "image": {
+          "meanLuma": 0.133,
+          "contrast": 0.0975,
+          "saturation": 0.081,
+          "nonBlank": 1
+        }
+      },
+      "current": {
+        "wagonX": -215.999,
+        "meshes": 234,
+        "post": {
+          "supported": true,
+          "enabled": true,
+          "tier": "high",
+          "hdr": true,
+          "samples": 4,
+          "bloom": 0.3,
+          "vignette": 0.31,
+          "grain": 0.006,
+          "target": "1280x720",
+          "reason": "cinematic-composite"
+        },
+        "sky": {
+          "opacity": 1,
+          "haze": 0.24
+        },
+        "image": {
+          "meanLuma": 0.1661,
+          "contrast": 0.1124,
+          "saturation": 0.0953,
+          "nonBlank": 0.9989
+        }
+      }
+    },
+    "celestial": {
+      "baseline": {
+        "wagonX": -287.999,
+        "meshes": 38,
+        "post": null,
+        "sky": null,
+        "image": {
+          "meanLuma": 0.1568,
+          "contrast": 0.163,
+          "saturation": 0.1019,
+          "nonBlank": 0.9844
+        }
+      },
+      "current": {
+        "wagonX": -287.999,
+        "meshes": 84,
+        "post": {
+          "supported": true,
+          "enabled": true,
+          "tier": "high",
+          "hdr": true,
+          "samples": 4,
+          "bloom": 0.38,
+          "vignette": 0.33,
+          "grain": 0.006,
+          "target": "1280x720",
+          "reason": "cinematic-composite"
+        },
+        "sky": {
+          "opacity": 1,
+          "haze": 0.2
+        },
+        "image": {
+          "meanLuma": 0.1605,
+          "contrast": 0.1591,
+          "saturation": 0.1176,
+          "nonBlank": 0.9707
+        }
+      }
+    }
+  },
+  "tiers": {
+    "low": {
+      "post": {
+        "supported": true,
+        "enabled": true,
+        "tier": "low",
+        "hdr": false,
+        "samples": 0,
+        "bloom": 0,
+        "vignette": 0.33,
+        "grain": 0,
+        "target": "1280x720",
+        "reason": "graded-performance-composite"
+      },
+      "sceneInfo": {
+        "calls": 279,
+        "triangles": 44622,
+        "points": 1840,
+        "lines": 0
+      },
+      "image": {
+        "meanLuma": 0.1559,
+        "contrast": 0.1517,
+        "saturation": 0.1118,
+        "nonBlank": 0.9664
+      }
+    },
+    "medium": {
+      "post": {
+        "supported": true,
+        "enabled": true,
+        "tier": "medium",
+        "hdr": true,
+        "samples": 0,
+        "bloom": 0.296,
+        "vignette": 0.33,
+        "grain": 0.0035,
+        "target": "1280x720",
+        "reason": "cinematic-composite"
+      },
+      "sceneInfo": {
+        "calls": 279,
+        "triangles": 44622,
+        "points": 2500,
+        "lines": 0
+      },
+      "image": {
+        "meanLuma": 0.16,
+        "contrast": 0.1583,
+        "saturation": 0.1169,
+        "nonBlank": 0.9706
+      }
+    },
+    "high": {
+      "post": {
+        "supported": true,
+        "enabled": true,
+        "tier": "high",
+        "hdr": true,
+        "samples": 4,
+        "bloom": 0.38,
+        "vignette": 0.33,
+        "grain": 0.006,
+        "target": "1280x720",
+        "reason": "cinematic-composite"
+      },
+      "sceneInfo": {
+        "calls": 279,
+        "triangles": 44622,
+        "points": 2500,
+        "lines": 0
+      },
+      "image": {
+        "meanLuma": 0.1605,
+        "contrast": 0.1591,
+        "saturation": 0.1176,
+        "nonBlank": 0.9707
+      }
+    }
+  },
+  "errors": []
+}

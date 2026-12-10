@@ -16,6 +16,11 @@ REQUIRED_FILES = (
     "README.md", "CONTRIBUTING.md", "SECURITY.md", "PROJECT_STATE.md",
     "FEATURE_MATRIX.md", "EVIDENCE.md", "LICENSE", ".gitignore", ".nojekyll",
     "index.html", "styles.css", "app.js", PAGES, VALIDATE,
+    "package.json", "js/artdirection.js", "js/post.js", "js/audio.js",
+    "js/brain.js", "js/camera.js",
+    "js/demo.js", "js/performers.js", "js/quality.js", "js/scene.js",
+    "js/selftest.js", "js/storage.js", "js/textures.js", "js/timeline.js",
+    "tests/test_systems.mjs", "vendor/three.module.js",
     ".github/PULL_REQUEST_TEMPLATE.md", ".github/RELEASE_CHECKLIST.md",
     f"{ISSUES}/config.yml", f"{ISSUES}/bug.yml", f"{ISSUES}/feature.yml",
     "docs/DEPLOYMENT.md", "docs/GITHUB_PROJECTS.md", "tests/test_template.py",
@@ -98,6 +103,13 @@ class TemplateTests(unittest.TestCase):
             dict(line.strip().split(": ", 1) for line in permissions[1].splitlines()),
             {"contents": "read", "pages": "write", "id-token": "write"},
         )
+
+    def test_theatrical_runtime_is_staged_for_pages(self):
+        source = (ROOT / PAGES).read_text(encoding="utf-8")
+        self.assertIn("cp -R js vendor dist-pages/", source)
+        page = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('"three": "./vendor/three.module.js"', page)
+        self.assertIn('src="./app.js"', page)
 
     def test_pages_default_branch_gate(self):
         source = (ROOT / PAGES).read_text(encoding="utf-8")

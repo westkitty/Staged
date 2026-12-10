@@ -1,0 +1,112 @@
+{
+  "passed": 21,
+  "failed": 0,
+  "total": 21,
+  "results": [
+    {
+      "name": "Performer entrance creates articulated rigs",
+      "pass": true,
+      "detail": "2 rigs"
+    },
+    {
+      "name": "Performer action control",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Performer walks to a stage mark",
+      "pass": true,
+      "detail": "x=4.0 z=-10.0"
+    },
+    {
+      "name": "Whole-company action",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "All five environments are built and physically mounted",
+      "pass": true,
+      "detail": "{\"mountains\":300,\"palace\":270,\"coast\":70,\"forest\":234,\"celestial\":84}"
+    },
+    {
+      "name": "Curtains open on the tiny painting",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Backdrop unfolds into dimensional layers",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Mountains rise from beneath the stage",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Auditorium dissolves into darkness",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Camera travels directly into the landscape",
+      "pass": true,
+      "detail": "camera z=13.9"
+    },
+    {
+      "name": "Performers enter and dance in the new world",
+      "pass": true,
+      "detail": "2 performers"
+    },
+    {
+      "name": "Palace rolls in on the stage wagon",
+      "pass": true,
+      "detail": "wagon x=70.9"
+    },
+    {
+      "name": "Storm coastline brings rain and lightning",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Dream forest brings mist and fireflies",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Celestial architecture rises on platforms",
+      "pass": true,
+      "detail": "platform=1.00"
+    },
+    {
+      "name": "The full company assembles",
+      "pass": true,
+      "detail": "4 performers"
+    },
+    {
+      "name": "Curtain falls and house lights return",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Company exits through the wings",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Recording captured the completed performance",
+      "pass": true,
+      "detail": "53 cues"
+    },
+    {
+      "name": "Playback reproduces the completed performance state",
+      "pass": true,
+      "detail": "53 cues / 83.8s"
+    },
+    {
+      "name": "Playback reproduces machinery and camera state",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

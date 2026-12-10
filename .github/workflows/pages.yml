@@ -26,10 +26,13 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Validate repository
         run: python3 -m unittest discover -s tests -v
+      - name: Run theatrical system tests
+        run: npm test
       - name: Stage public files
         run: |
           mkdir -p dist-pages
           install -m 0644 index.html styles.css app.js .nojekyll dist-pages/
+          cp -R js vendor dist-pages/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist-pages

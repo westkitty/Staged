@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-09T21:44:00.000Z",
+  "webglUnavailable": {
+    "method": "Chromium with WebGL context creation forced to return null before app boot.",
+    "banner": true,
+    "title": "The stage cannot open",
+    "reloadAvailable": true,
+    "dismissHidden": true,
+    "stageStarted": false,
+    "reloadNavigated": true
+  },
+  "contextLoss": {
+    "method": "webglcontextlost and webglcontextrestored events on the live canvas.",
+    "lost": {
+      "contextLost": true,
+      "sound": "suspended",
+      "banner": true
+    },
+    "restored": {
+      "contextLost": false,
+      "sound": "running",
+      "bannerHidden": true
+    }
+  }
+}

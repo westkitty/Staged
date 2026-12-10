@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-09T22:51:51.905Z",
+  "method": "Forced 50 ms render workload in Chromium; production FrameMonitor and quality loop; navigator hints set to an 8-core/8 GB desktop.",
+  "initial": "high",
+  "transitions": [
+    {
+      "t": 12307,
+      "tier": "high",
+      "cur": "high",
+      "deg": false,
+      "n": 26,
+      "total": 1367,
+      "slow": 5,
+      "avg": 53
+    },
+    {
+      "t": 17807,
+      "tier": "medium",
+      "cur": "medium",
+      "deg": false,
+      "n": 0,
+      "total": 0,
+      "slow": 0,
+      "avg": 0
+    },
+    {
+      "t": 31099,
+      "tier": "low",
+      "cur": "low",
+      "deg": false,
+      "n": 0,
+      "total": 0,
+      "slow": 0,
+      "avg": 0
+    }
+  ],
+  "final": {
+    "t": 32307,
+    "tier": "low",
+    "cur": "low",
+    "deg": false,
+    "n": 0,
+    "total": 0,
+    "slow": 0,
+    "avg": 0
+  }
+}

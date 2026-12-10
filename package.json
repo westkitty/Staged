@@ -1,0 +1,16 @@
+{
+  "name": "the-stage-has-no-back",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "THE STAGE HAS NO BACK \u2014 an interactive 3D theatrical instrument",
+  "scripts": {
+    "test": "node --import ./tests/stub/register.mjs --test tests/test_systems.mjs"
+  },
+  "dependencies": {
+    "three": "0.160.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

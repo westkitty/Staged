@@ -1,0 +1,311 @@
+{
+  "date": "2026-12-09T21:34:07.446Z",
+  "browser": "HeadlessChrome/158.0.8127.0",
+  "checks": {
+    "webgl": {
+      "webgl2": true,
+      "canvas": true
+    },
+    "audio": {
+      "available": true,
+      "state": "running",
+      "advancing": true,
+      "masterTarget": 0.6972808837890625,
+      "droneCount": 3,
+      "volume": {
+        "value": 0.35,
+        "master": 0.3499999940395355
+      }
+    },
+    "worlds": {
+      "palace": {
+        "meshes": 206,
+        "triangles": 10786,
+        "wagonX": -63.18313716578529,
+        "slotX": -63.18313716578529,
+        "meanLuma": 178.69,
+        "nonBlackRatio": 1,
+        "quality": "low",
+        "screenshot": {
+          "width": 1440,
+          "height": 900,
+          "nonBlankRatio": 0.904,
+          "bytes": 573248
+        }
+      },
+      "mountains": {
+        "meshes": 298,
+        "triangles": 16346,
+        "wagonX": -8.31695617571299,
+        "slotX": -8.31695617571299,
+        "meanLuma": 190.09,
+        "nonBlackRatio": 1,
+        "quality": "low",
+        "screenshot": {
+          "width": 1440,
+          "height": 900,
+          "nonBlankRatio": 0.908,
+          "bytes": 525110
+        }
+      },
+      "coast": {
+        "meshes": 38,
+        "triangles": 4921,
+        "wagonX": -126.76670138958347,
+        "slotX": -126.76670138958347,
+        "meanLuma": 150.29,
+        "nonBlackRatio": 1,
+        "quality": "low",
+        "screenshot": {
+          "width": 1440,
+          "height": 900,
+          "nonBlankRatio": 0.914,
+          "bytes": 547823
+        }
+      },
+      "forest": {
+        "meshes": 207,
+        "triangles": 11780,
+        "wagonX": -206.05903630867084,
+        "slotX": -206.05903630867084,
+        "meanLuma": 146.54,
+        "nonBlackRatio": 1,
+        "quality": "low",
+        "screenshot": {
+          "width": 1440,
+          "height": 900,
+          "nonBlankRatio": 0.911,
+          "bytes": 485525
+        }
+      },
+      "celestial": {
+        "meshes": 38,
+        "triangles": 21428,
+        "wagonX": -278.60616198820617,
+        "slotX": -278.60616198820617,
+        "meanLuma": 190.53,
+        "nonBlackRatio": 1,
+        "quality": "low",
+        "screenshot": {
+          "width": 1440,
+          "height": 900,
+          "nonBlankRatio": 0.862,
+          "bytes": 579052
+        }
+      }
+    },
+    "lighting": {
+      "house": {
+        "state": "#ffd9a0",
+        "expectedLinear": [
+          1,
+          0.6938717612856897,
+          0.3515325994898463
+        ],
+        "actualLinear": [
+          1,
+          0.6938717612856897,
+          0.3515325994898463
+        ],
+        "maxChannelError": 0
+      },
+      "golden": {
+        "state": "#ffc06a",
+        "expectedLinear": [
+          1,
+          0.5271151256969157,
+          0.14412847084818123
+        ],
+        "actualLinear": [
+          1,
+          0.5275284740703549,
+          0.14464257428350136
+        ],
+        "maxChannelError": 0.00051
+      },
+      "dawn": {
+        "state": "#ffd2a1",
+        "expectedLinear": [
+          1,
+          0.6444796819634361,
+          0.35640014413537763
+        ],
+        "actualLinear": [
+          1,
+          0.6441897889023074,
+          0.35587524959818173
+        ],
+        "maxChannelError": 0.00052
+      },
+      "storm": {
+        "state": "#a9c2e8",
+        "expectedLinear": [
+          0.3967552307153359,
+          0.5394794890033748,
+          0.8069522576650873
+        ],
+        "actualLinear": [
+          0.3982505250002629,
+          0.5397390398871686,
+          0.8058341495494973
+        ],
+        "maxChannelError": 0.0015
+      },
+      "moonlight": {
+        "state": "#9fc0ff",
+        "expectedLinear": [
+          0.34670405634441115,
+          0.5271151256969157,
+          1
+        ],
+        "actualLinear": [
+          0.3468318272657913,
+          0.5271464172516928,
+          0.9995187109755616
+        ],
+        "maxChannelError": 0.00048
+      },
+      "forest": {
+        "state": "#b6ffc9",
+        "expectedLinear": [
+          0.46778379610254284,
+          1,
+          0.5840784178830671
+        ],
+        "actualLinear": [
+          0.46748398614651665,
+          0.9988279131525182,
+          0.5851081914138451
+        ],
+        "maxChannelError": 0.00117
+      },
+      "celestial": {
+        "state": "#cfd8ff",
+        "expectedLinear": [
+          0.623960391667596,
+          0.6866853124288864,
+          1
+        ],
+        "actualLinear": [
+          0.6235725254368136,
+          0.6874590365798604,
+          0.998971586026386
+        ],
+        "maxChannelError": 0.00103
+      }
+    },
+    "lighthouse": {
+      "towerRotationY": 0,
+      "rotorRotationY": 9.228,
+      "beamOpacity": 0.18
+    },
+    "quality": {
+      "low": {
+        "tier": "low",
+        "shadows": false,
+        "rain": 720,
+        "fireflies": 72,
+        "stars": 440,
+        "motesVisible": false
+      },
+      "high": {
+        "tier": "high",
+        "shadows": true,
+        "rain": 1800,
+        "fireflies": 180,
+        "stars": 1100,
+        "motesVisible": true
+      }
+    },
+    "timeline": {
+      "cuesBefore": 53,
+      "markerCount": 36,
+      "groupedMarkers": 9,
+      "markerSeekTime": 0.5,
+      "listOpen": true,
+      "listItems": 53,
+      "afterDelete": 52,
+      "afterUndoDelete": 53,
+      "afterClear": 0,
+      "afterUndoClear": 53,
+      "keyboardStep": 1
+    },
+    "contextRecovery": {
+      "lost": {
+        "contextLost": true,
+        "banner": true,
+        "title": "Graphics interrupted",
+        "sound": "suspended"
+      },
+      "restored": {
+        "contextLost": false,
+        "bannerHidden": true,
+        "sound": "running"
+      },
+      "note": "A follow-up event check confirmed sound suspends on loss and resumes on restoration."
+    },
+    "modes": {
+      "reducedMotion": true,
+      "muted": {
+        "muted": true,
+        "pressed": "false"
+      },
+      "theater": {
+        "on": true,
+        "topbar": "hidden",
+        "exit": "block"
+      },
+      "escape": true
+    },
+    "session": {
+      "stored": true,
+      "bytes": 3765,
+      "resumeVisible": true,
+      "restored": {
+        "world": "mountains",
+        "timelineTime": 2,
+        "cues": 53
+      }
+    },
+    "accessibility": {
+      "buttons": 100,
+      "unnamedButtons": [],
+      "unnamedInputs": [],
+      "dialogLabel": "helpTitle",
+      "liveRegion": "polite",
+      "sliderRole": "slider"
+    },
+    "responsive": {
+      "390": {
+        "innerWidth": 390,
+        "documentWidth": 390,
+        "horizontalOverflow": false,
+        "dockHeight": 152,
+        "dockScrollHeight": 154,
+        "topbarRight": 390,
+        "consoleToggle": true,
+        "startTitleWidth": 0,
+        "console": {
+          "open": true,
+          "visibility": "visible"
+        }
+      },
+      "820": {
+        "innerWidth": 820,
+        "documentWidth": 820,
+        "horizontalOverflow": false,
+        "dockHeight": 152,
+        "dockScrollHeight": 154,
+        "topbarRight": 820,
+        "consoleToggle": true,
+        "startTitleWidth": 631,
+        "console": {
+          "open": true,
+          "visibility": "visible"
+        }
+      }
+    },
+    "lightingNote": "Actual key-light colour is compared in Three.js linear working space; the Director stores display-referred hex."
+  },
+  "errors": []
+}
